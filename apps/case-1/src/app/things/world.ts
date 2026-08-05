@@ -4,14 +4,16 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import Thing from './thing';
 import DeviceOrientationControls from '../controls/device-orientation';
 import FullScreen from './fullscreen';
+import XRPanorama from './xr_panorama';
+import Avatar from './avatar';
 
 export default class World {
-    private scene?: THREE.Scene;
-    private camera?: THREE.PerspectiveCamera;
-    private renderer?: THREE.WebGLRenderer;
-    private sceneElements: Thing[] = []
+    private _scene?: THREE.Scene;
+    private _camera?: THREE.PerspectiveCamera;
+    private _renderer?: THREE.WebGLRenderer;
+    private _sceneElements: Thing[] = []
     controls?: OrbitControls | DeviceOrientationControls;
-    private controlsTarget: HTMLElement | null = null;
+    private _controlsTarget: HTMLElement | null = null;
 
     constructor(target: HTMLElement | null, refAside: HTMLElement | null, fullScreenTarget: HTMLElement | null, controlsTarget: HTMLElement | null) {
         if (fullScreenTarget) {
@@ -19,43 +21,46 @@ export default class World {
             fullScreen.init();
         }
         if (controlsTarget) {
-            this.controlsTarget = controlsTarget;
+            this._controlsTarget = controlsTarget;
         }
         if (target) {
-            this.scene = new THREE.Scene();
-            this.scene.background = new THREE.Color('white');
-            this.camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 1, 1000);
-            this.camera.position.set(400, 0, 0);
-            this.renderer = new THREE.WebGLRenderer();
-            this.renderer.setSize(window.innerWidth, window.innerHeight);
+            this._scene = new THREE.Scene();
+            this._scene.background = new THREE.Color('white');
+            this._camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, .1, 1000);
+
+            this._renderer = new THREE.WebGLRenderer();
+            this._renderer.setSize(window.innerWidth, window.innerHeight);
             target.innerHTML = '';
-            target.appendChild(this.renderer.domElement);
+            target.appendChild(this._renderer.domElement);
         }
     }
 
     public init() {
+        const panorama = new XRPanorama();
+        const avatar = new Avatar(this._camera);
+        this.add(panorama);
+        this.add(avatar);
+
         this.initControls();
         window.addEventListener('resize', () => {
             this.initControls();
-            if (this.renderer && this.camera) {
-                this.camera.aspect = window.innerWidth / window.innerHeight;
-                this.camera.updateProjectionMatrix();
-                this.renderer.setSize(window.innerWidth, window.innerHeight);
+            if (this._renderer && this._camera) {
+                this._camera.aspect = window.innerWidth / window.innerHeight;
+                this._camera.updateProjectionMatrix();
+                this._renderer.setSize(window.innerWidth, window.innerHeight);
             }
         })
-        this.renderer?.setAnimationLoop((time: number) => {
+        this._renderer?.setAnimationLoop((time: number) => {
             this.live(time);
         });
     }
 
     public initControls() {
-        if (this.camera && this.renderer) {
+        if (this._camera && this._renderer) {
             if (window.innerWidth < 768) {
-                this.camera.position.set(0, 0, 400);
-                this.controls = new DeviceOrientationControls(this.camera, this.controlsTarget);
+                this.controls = new DeviceOrientationControls(this._camera, this._controlsTarget);
             } else {
-                this.camera.position.set(400, 0, 0);
-                this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+                this.controls = new OrbitControls(this._camera, this._renderer.domElement);
                 this.controls.listenToKeyEvents(window);
                 this.controls.enableDamping = true;
                 this.controls.dampingFactor = 0.05;
@@ -71,17 +76,17 @@ export default class World {
     }
 
     public add(thing: Thing) {
-        this.sceneElements.push(thing);
-        this.scene?.add(thing.scene);
+        this._sceneElements.push(thing);
+        this._scene?.add(thing.scene);
     }
 
     public live(time: number) {
         if (this.controls) {
             this.controls.update();
         }
-        if (this.renderer && this.scene && this.camera) {
-            this.sceneElements.forEach((el) => el.live(time));
-            this.renderer.render(this.scene, this.camera)
+        if (this._renderer && this._scene && this._camera) {
+            this._sceneElements.forEach((el) => el.live(time));
+            this._renderer.render(this._scene, this._camera)
         }
     }
 }

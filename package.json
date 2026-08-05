@@ -2,7 +2,9 @@
   "name": "@org/source",
   "version": "0.0.0",
   "license": "MIT",
-  "scripts": {},
+  "scripts": {
+    "serve": "npx http-server -S -C nginx/certificates/localhost-cert.pem -K nginx/certificates/localhost-key.pem"
+  },
   "private": true,
   "devDependencies": {
     "@nx/cypress": "23.1.1",

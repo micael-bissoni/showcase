@@ -17,11 +17,6 @@ export function App() {
       refControls.current,
     );
     world.init();
-
-    const panorama = new XRPanorama();
-    const avatar = new Avatar();
-    world.add(panorama);
-    world.add(avatar);
   }, []);
 
   return (

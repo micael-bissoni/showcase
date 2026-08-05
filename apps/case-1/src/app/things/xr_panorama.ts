@@ -11,6 +11,7 @@ export default class XRPanorama implements Thing {
     constructor() {
         const geometry = new THREE.SphereGeometry(500, 60, 40);
         geometry.scale(- 1, 1, 1);
+
         const texture = new THREE.TextureLoader().load('webxr_vr_panorama.png');
         texture.colorSpace = THREE.SRGBColorSpace;
         const material = new THREE.MeshBasicMaterial({ map: texture });
