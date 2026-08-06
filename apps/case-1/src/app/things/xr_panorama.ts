@@ -16,6 +16,7 @@ export default class XRPanorama implements Thing {
         texture.colorSpace = THREE.SRGBColorSpace;
         const material = new THREE.MeshBasicMaterial({ map: texture });
         const mesh = new THREE.Mesh(geometry, material);
+        this.body.name = 'skybox';
         this.body.add(mesh)
     }
 

@@ -1,8 +1,7 @@
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 import Thing from './thing';
-import DeviceOrientationControls from '../controls/device-orientation';
+import CustomControls from '../controls/custom-controls';
 import FullScreen from './fullscreen';
 import XRPanorama from './xr_panorama';
 import Avatar from './avatar';
@@ -12,21 +11,25 @@ export default class World {
     private _camera?: THREE.PerspectiveCamera;
     private _renderer?: THREE.WebGLRenderer;
     private _sceneElements: Thing[] = []
-    controls?: OrbitControls | DeviceOrientationControls;
+    controls?: CustomControls;
     private _controlsTarget: HTMLElement | null = null;
+    private _refMain: HTMLElement | null = null;
 
-    constructor(target: HTMLElement | null, refAside: HTMLElement | null, fullScreenTarget: HTMLElement | null, controlsTarget: HTMLElement | null) {
-        if (fullScreenTarget) {
-            const fullScreen = new FullScreen(refAside, fullScreenTarget);
+    constructor(main: HTMLElement | null, target: HTMLElement | null, fullScreenTarget: HTMLElement | null, controlsTarget: HTMLElement | null) {
+        if (main) {
+            this._refMain = main;
+        }
+        if (fullScreenTarget && target) {
+            const fullScreen = new FullScreen(main, fullScreenTarget);
             fullScreen.init();
+            //@TODO fix fullscreen
+            // fullScreen.show(); 
         }
         if (controlsTarget) {
             this._controlsTarget = controlsTarget;
         }
         if (target) {
-            this._scene = new THREE.Scene();
-            this._scene.background = new THREE.Color('white');
-            this._camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, .1, 1000);
+            this._camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, .1, 1000);
 
             this._renderer = new THREE.WebGLRenderer();
             this._renderer.setSize(window.innerWidth, window.innerHeight);
@@ -36,11 +39,8 @@ export default class World {
     }
 
     public init() {
-        const panorama = new XRPanorama();
-        const avatar = new Avatar(this._camera);
-        this.add(panorama);
-        this.add(avatar);
-
+        this._scene = new THREE.Scene();
+        this._scene.background = new THREE.Color('white');
         this.initControls();
         window.addEventListener('resize', () => {
             this.initControls();
@@ -50,6 +50,22 @@ export default class World {
                 this._renderer.setSize(window.innerWidth, window.innerHeight);
             }
         })
+        const panorama = new XRPanorama();
+        const avatar = new Avatar(this._camera, this._refMain, this._renderer, this._sceneElements);
+        this.add(panorama);
+        this.add(avatar);
+        this._scene.add(new THREE.HemisphereLight(0x808080, 0x606060));
+
+        const light = new THREE.DirectionalLight(0xffffff);
+        light.position.set(0, 6, 0);
+        light.castShadow = true;
+        light.shadow.camera.top = 2;
+        light.shadow.camera.bottom = -2;
+        light.shadow.camera.right = 2;
+        light.shadow.camera.left = -2;
+        light.shadow.mapSize.set(4096, 4096);
+        this._scene.add(light);
+
         this._renderer?.setAnimationLoop((time: number) => {
             this.live(time);
         });
@@ -57,21 +73,7 @@ export default class World {
 
     public initControls() {
         if (this._camera && this._renderer) {
-            if (window.innerWidth < 768) {
-                this.controls = new DeviceOrientationControls(this._camera, this._controlsTarget);
-            } else {
-                this.controls = new OrbitControls(this._camera, this._renderer.domElement);
-                this.controls.listenToKeyEvents(window);
-                this.controls.enableDamping = true;
-                this.controls.dampingFactor = 0.05;
-                this.controls.screenSpacePanning = false;
-                this.controls.minDistance = 100;
-                this.controls.maxDistance = 500;
-
-                this.controls.cursorStyle = 'grab';
-
-                this.controls.maxPolarAngle = Math.PI / 2;
-            }
+            this.controls = new CustomControls(this._camera, this._controlsTarget, this._refMain);
         }
     }
 
@@ -85,7 +87,9 @@ export default class World {
             this.controls.update();
         }
         if (this._renderer && this._scene && this._camera) {
-            this._sceneElements.forEach((el) => el.live(time));
+            this._sceneElements.forEach((el) => {
+                el.live(time, this._camera);
+            });
             this._renderer.render(this._scene, this._camera)
         }
     }

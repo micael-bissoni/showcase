@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import World from './things/world';
-import Avatar from './things/avatar';
-import XRPanorama from './things/xr_panorama';
+import InfoDisplay from './things/info-display';
 
 export function App() {
   const refContainer = useRef(null);
@@ -17,15 +16,21 @@ export function App() {
       refControls.current,
     );
     world.init();
+
+    const display1 = new InfoDisplay();
+    world.add(display1);
   }, []);
 
   return (
-    <section ref={refMain}>
+    <section id="container" ref={refContainer}>
+      <main ref={refMain}>
+        <canvas id="c"></canvas>
+      </main>
+      <div id="labels"></div>
       <aside>
         <div ref={refFullScreen}></div>
         <div ref={refControls}></div>
       </aside>
-      <main ref={refContainer}></main>
     </section>
   );
 }

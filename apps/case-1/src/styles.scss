@@ -2,6 +2,7 @@
 /* Your styles goes here. */
 body {
   margin: 0;
+  height: 100%;
   font-family:
     -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu',
     'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
@@ -14,27 +15,74 @@ code {
     source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
 }
 
-section {
+#container {
+  position: relative; /* makes this the origin of its children */
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
 
   aside {
     z-index: 99;
-    position: fixed;
-    top: 20px;
-    right: 20px;
-    width: 10rem;
+    position: absolute;
     display: flex;
     flex-direction: column;
-    align-items: end;
-    gap: 1rem;
+    align-items: center;
 
     button {
       background-color: rgba(0, 0, 0, 0.5);
       color: white;
       padding: 10px;
+      height: 100px;
+      width: 100px;
+      border-radius: 100%;
+      scale: 0;
+      transition:
+        translate 0.5s ease,
+        scale 0.2s ease-in-out,
+        background-color 0.5s ease;
+
+      &#motionBtn {
+        position: absolute;
+        height: 140px;
+        width: 140px;
+        transform: translate(2rem, -14rem);
+      }
     }
+  }
+
+  canvas {
+    cursor: grab;
+  }
+
+  #labels {
+    position: absolute; /* let us position ourself inside the container */
+    left: 0; /* make our position the top left of the container */
+    top: 0;
+    color: white;
+  }
+
+  #labels > div {
+    position: absolute; /* let us position them inside the container */
+    left: 0; /* make their default position the top left of the container */
+    top: 0;
+    cursor: pointer; /* change the cursor to a hand when over us */
+    font-size: large;
+    user-select: none; /* don't let the text get selected */
+    text-shadow:         /* create a black outline */
+      -1px -1px 0 #000,
+      0 -1px 0 #000,
+      1px -1px 0 #000,
+      1px 0 0 #000,
+      1px 1px 0 #000,
+      0 1px 0 #000,
+      -1px 1px 0 #000,
+      -1px 0 0 #000;
+  }
+  #labels > div:hover {
+    color: red;
   }
 }

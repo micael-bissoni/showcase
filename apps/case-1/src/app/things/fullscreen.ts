@@ -1,4 +1,3 @@
-
 interface documentConstructor {
     createElement(tag: string): HTMLElement;
     exitFullscreen?: () => void;
@@ -20,6 +19,10 @@ interface documentConstructor {
     onwebkitfullscreenchange: ((this: Document, ev: Event) => any) | null;
     onmozfullscreenchange: ((this: Document, ev: Event) => any) | null;
     onmsfullscreenchange: ((this: Document, ev: Event) => any) | null;
+    requestFullscreen?: () => void;
+    webkitRequestFullscreen?: () => void;
+    mozRequestFullScreen?: () => void;
+    msRequestFullscreen?: () => void;
 }
 
 declare var document: documentConstructor;
@@ -32,29 +35,50 @@ type HlTMLFullscreenElement = HTMLElement & {
 };
 
 export default class FullScreen {
-    private fullScreenTarget: HlTMLFullscreenElement | null = null;
+    private fullScreenControls: HlTMLFullscreenElement | null = null;
     private fsButton: HlTMLFullscreenElement | null = null;
     private target: HlTMLFullscreenElement | null = null;
+    isFullscreen = false;
 
-    constructor(target: HlTMLFullscreenElement | null, fullScreenTarget: HlTMLFullscreenElement | null) {
-        if (fullScreenTarget && target) {
+    constructor(target: HlTMLFullscreenElement | null, fullScreenControls: HlTMLFullscreenElement | null) {
+        if (fullScreenControls && target) {
             this.target = target;
-            this.fullScreenTarget = fullScreenTarget;
+            this.fullScreenControls = fullScreenControls;
             this.fsButton = document.createElement('button');
             this.fsButton.id = 'fullscreen-button';
             this.fsButton.textContent = 'Fullscreen';
-            this.fullScreenTarget.innerHTML = '';
-            this.fullScreenTarget.appendChild(this.fsButton);
+            this.fullScreenControls.innerHTML = '';
+            this.fullScreenControls.appendChild(this.fsButton);
+        }
+    }
+
+    private onFullscreenChange() {
+        const element = this.fullScreenControls;
+        this.isFullscreen = element != null
+            ? document.fullscreenElement === element
+            : document.fullscreenElement != null;
+        if (this.fsButton) {
+            this.fsButton.textContent = this.isFullscreen ? 'Fullscreen' : 'Close';
         }
     }
 
     init() {
+        if (document.requestFullscreen) {
+            this.fullScreenControls?.addEventListener("fullscreenchange", this.onFullscreenChange.bind(this));
+        } else if (document.mozRequestFullScreen) {
+            this.fullScreenControls?.addEventListener("mozfullscreenchange", this.onFullscreenChange.bind(this));
+        } else if (document.webkitRequestFullscreen) {
+            this.fullScreenControls?.addEventListener("webkitfullscreenchange", this.onFullscreenChange.bind(this));
+        } else if (document.msRequestFullscreen) {
+            this.fullScreenControls?.addEventListener("msfullscreenchange", this.onFullscreenChange.bind(this));
+        }
+
         this.fsButton?.addEventListener('click', () => {
-            const isFullscreen = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement;
+            const isFullscreenEnabled = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement;
             if (this.fsButton) {
-                this.fsButton.textContent = isFullscreen ? 'Fullscreen' : 'Close';
+                this.fsButton.textContent = 'Fullscreen';
             }
-            if (isFullscreen) {
+            if (isFullscreenEnabled) {
                 window.scrollTo(0, 1);
                 if (document.exitFullscreen) {
                     document.exitFullscreen();
@@ -78,5 +102,17 @@ export default class FullScreen {
                 }
             }
         });
+    }
+
+    show() {
+        if (this.fsButton) {
+            this.fsButton.style.scale = '1';
+        }
+    }
+
+    hide() {
+        if (this.fsButton) {
+            this.fsButton.style.scale = '0';
+        }
     }
 }

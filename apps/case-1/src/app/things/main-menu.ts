@@ -3,11 +3,10 @@ import Thing from './thing';
 
 export default class MainMenu implements Thing {
     body = new THREE.Object3D();
-    private _camera?: THREE.PerspectiveCamera;
-    _distance = 2;
     innerRing: THREE.Mesh;
     middleRing: THREE.Mesh;
     outerRing: THREE.Mesh;
+    webElement?: HTMLElement | undefined;
 
     get scene() {
         return this.body;
@@ -43,8 +42,8 @@ export default class MainMenu implements Thing {
     constructor() {
         this.innerRing = this.createRing(
             '0x00ffff',
-            .43,
-            .45,
+            .043,
+            .045,
             30,
             1,
         )
@@ -52,8 +51,8 @@ export default class MainMenu implements Thing {
         this.innerRing.rotateZ(10)
         this.middleRing = this.createRing(
             '0x00ffff',
-            .47,
-            .52,
+            .047,
+            .052,
             40,
             1,
         )
@@ -61,11 +60,12 @@ export default class MainMenu implements Thing {
         this.middleRing.rotateZ(33)
         this.outerRing = this.createRing(
             '0x00ffff',
-            .54,
-            .55,
+            .054,
+            .055,
             30,
             1,
         )
+        this.body.name = 'main-menu';
         this.body.add(this.outerRing)
     }
 
