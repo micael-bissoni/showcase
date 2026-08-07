@@ -16,7 +16,7 @@ code {
 }
 
 #container {
-  position: relative; /* makes this the origin of its children */
+  position: relative;
   width: 100%;
   height: 100%;
   overflow: hidden;
@@ -59,30 +59,62 @@ code {
   }
 
   #labels {
-    position: absolute; /* let us position ourself inside the container */
-    left: 0; /* make our position the top left of the container */
+    position: absolute;
+    left: 0;
     top: 0;
     color: white;
+    font-size: large;
   }
 
-  #labels > div {
-    position: absolute; /* let us position them inside the container */
-    left: 0; /* make their default position the top left of the container */
+  #labels>div {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    min-width: max-content;
+    left: 0;
     top: 0;
-    cursor: pointer; /* change the cursor to a hand when over us */
-    font-size: large;
-    user-select: none; /* don't let the text get selected */
-    text-shadow:         /* create a black outline */
-      -1px -1px 0 #000,
-      0 -1px 0 #000,
-      1px -1px 0 #000,
-      1px 0 0 #000,
-      1px 1px 0 #000,
-      0 1px 0 #000,
-      -1px 1px 0 #000,
-      -1px 0 0 #000;
+    cursor: pointer;
+    user-select: none;
+
+
+    font-size: small;
+    font-family: 'Courier New', Courier, monospace;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: white;
+    background: rgba(0, 20, 40, 0.7);
+    border: 1px solid #f958a8;
+    box-shadow: 0 0 10px rgba(0, 255, 255, 0.5), inset 0 0 10px rgba(0, 255, 255, 0.2);
+    padding: 8px 12px;
+    border-radius: 2px;
+
+    opacity: 0;
+    pointer-events: none;
+    scale: 0.8;
+    transition: opacity 0.3s ease-out, scale 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   }
-  #labels > div:hover {
-    color: red;
+
+  #labels>div.show {
+    opacity: 1;
+    pointer-events: auto;
+    scale: 1;
+    animation: hud-flicker 0.15s ease-in-out 3;
+  }
+}
+
+@keyframes hud-flicker {
+  0% {
+    opacity: 0.5;
+    box-shadow: none;
+  }
+
+  50% {
+    opacity: 1;
+    box-shadow: 0 0 20px rgba(0, 255, 255, 0.8), inset 0 0 10px rgba(0, 255, 255, 0.5);
+  }
+
+  100% {
+    opacity: 0.8;
   }
 }

@@ -14,6 +14,9 @@ export default class World {
     controls?: CustomControls;
     private _controlsTarget: HTMLElement | null = null;
     private _refMain: HTMLElement | null = null;
+    private _raycaster?: THREE.Raycaster;
+    private _tempV?: THREE.Vector3;
+
 
     constructor(main: HTMLElement | null, target: HTMLElement | null, fullScreenTarget: HTMLElement | null, controlsTarget: HTMLElement | null) {
         if (main) {
@@ -66,6 +69,16 @@ export default class World {
         light.shadow.mapSize.set(4096, 4096);
         this._scene.add(light);
 
+        this._raycaster = new THREE.Raycaster();
+        this._raycaster.near = .45;
+        this._tempV = new THREE.Vector3();
+        if (this._refMain) {
+            const labelsContainer = this._refMain.querySelector('#labels') ?? document.createElement('div');
+            labelsContainer.innerHTML = '';
+            labelsContainer.id = "labels";
+            this._refMain.appendChild(labelsContainer)
+        }
+
         this._renderer?.setAnimationLoop((time: number) => {
             this.live(time);
         });
@@ -80,6 +93,10 @@ export default class World {
     public add(thing: Thing) {
         this._sceneElements.push(thing);
         this._scene?.add(thing.scene);
+        if (thing.webElement && this._refMain) {
+            const labelsContainer = this._refMain.querySelector('#labels') ?? document.createElement('div');
+            labelsContainer.appendChild(thing.webElement);
+        }
     }
 
     public live(time: number) {
@@ -87,8 +104,44 @@ export default class World {
             this.controls.update();
         }
         if (this._renderer && this._scene && this._camera) {
-            this._sceneElements.forEach((el) => {
-                el.live(time, this._camera);
+            this._sceneElements.forEach((sceneEl) => {
+                sceneEl.live(time, this._camera);
+                if (sceneEl.webElement && this._camera && this._tempV && this._raycaster && this._scene) {
+                    sceneEl.body.updateWorldMatrix(true, false);
+                    sceneEl.body.getWorldPosition(this._tempV);
+                    this._tempV.project(this._camera);
+                    const centerV2 = new THREE.Vector2(0, 0);
+                    this._raycaster.setFromCamera(centerV2, this._camera);
+
+                    const intersectedObjects = this._raycaster.intersectObjects(this._scene.children, true);
+                    const show = intersectedObjects.length && sceneEl.body.children[0] === intersectedObjects[0].object;
+                    if (!show) {
+                        sceneEl.webElement.classList.remove('show');
+                        sceneEl.body.traverse((child) => {
+                            if (child instanceof THREE.Mesh) {
+                                if (child.isMesh && child.material) {
+                                    child.material.opacity = 0;
+                                }
+                            }
+                        });
+                    } else {
+                        sceneEl.body.traverse((child) => {
+                            if (child instanceof THREE.Mesh) {
+                                if (child.isMesh && child.material) {
+                                    child.material.opacity = .25;
+                                }
+                            }
+                        });
+                        sceneEl.webElement.classList.add('show');
+                        const canvas = this._renderer?.domElement;
+                        const clientWidth = canvas?.clientWidth || 0;
+                        const clientHeight = canvas?.clientHeight || 0;
+                        const x = (this._tempV.x * .5 + .5) * clientWidth;
+                        const y = (this._tempV.y * - .5 + .5) * clientHeight;
+                        sceneEl.webElement.style.transform = `translate(-50%, -50%) translate(${x}px,${y}px)`;
+
+                    }
+                }
             });
             this._renderer.render(this._scene, this._camera)
         }
