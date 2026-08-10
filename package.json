@@ -2,8 +2,12 @@
   "name": "@org/source",
   "version": "0.0.0",
   "license": "MIT",
+  "homepage": "https://micael-bissoni.github.io/showcase/",
   "scripts": {
-    "serve": "npx http-server -S -C nginx/certificates/localhost-cert.pem -K nginx/certificates/localhost-key.pem"
+    "serve": "npx http-server -S -C nginx/certificates/localhost-cert.pem -K nginx/certificates/localhost-key.pem",
+    "build": "npx nx build case-1",
+    "predeploy": "npm run build",
+    "deploy": "gh-pages -d apps/case-1/dist"
   },
   "private": true,
   "devDependencies": {
@@ -45,6 +49,8 @@
     "apps/*"
   ],
   "dependencies": {
+    "add": "^2.0.9",
+    "gh-pages": "^6.3.0",
     "oimo": "^1.0.9",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
