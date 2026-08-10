@@ -2,7 +2,6 @@ import * as THREE from 'three';
 
 import Thing from './thing';
 import CustomControls from '../controls/custom-controls';
-import FullScreen from './fullscreen';
 import XRPanorama from './xr_panorama';
 import Avatar from './avatar';
 
