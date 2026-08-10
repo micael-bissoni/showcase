@@ -5,14 +5,12 @@ import InfoDisplay from './things/info-display';
 export function App() {
   const refContainer = useRef(null);
   const refMain = useRef(null);
-  const refFullScreen = useRef(null);
   const refControls = useRef(null);
 
   useEffect(() => {
     const world = new World(
       refContainer.current,
       refMain.current,
-      refFullScreen.current,
       refControls.current,
     );
     world.init();
@@ -59,9 +57,7 @@ export function App() {
         <canvas id="c"></canvas>
       </main>
       <div id="labels"></div>
-      <aside>
-        <div ref={refFullScreen}></div>
-        <div ref={refControls}></div>
+      <aside ref={refControls}>
       </aside>
     </section>
   );

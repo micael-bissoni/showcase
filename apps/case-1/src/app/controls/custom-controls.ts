@@ -27,7 +27,6 @@ export default class CustomControls extends Controls<{}> {
 
     public override connect() {
         this.motionHandler = new DeviceMotionHandler(
-            this.mainElement,
             this.onDeviceOrientationChangeEvent.bind(this),
             this.onScreenOrientationChangeEvent.bind(this),
 

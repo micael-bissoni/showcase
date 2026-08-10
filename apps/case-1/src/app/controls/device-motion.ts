@@ -20,7 +20,7 @@ export class DeviceMotionHandler {
             typeof DeviceOrientationEvent.requestPermission === "function";
     }
 
-    private _mainElement?: HTMLElement | null | undefined;
+    private _controlElement?: HTMLElement | null;
     private _startBtn?: HTMLElement | null;
 
     private _onDeviceOrientationChangeEvent?: (event: DeviceOrientationEvent) => void;
@@ -37,7 +37,6 @@ export class DeviceMotionHandler {
     private _onTouchPointerUp?: () => void;
 
     constructor(
-        mainElement: HTMLElement | null | undefined,
         onDeviceOrientationChangeEvent: typeof this._onDeviceOrientationChangeEvent,
         onScreenOrientationChangeEvent: typeof this._onScreenOrientationChangeEvent,
         onMousePointerDown: typeof this._onMousePointerDown,
@@ -49,11 +48,12 @@ export class DeviceMotionHandler {
         onPointerUp: typeof this._onMousePointerUp,
         controlElement: HTMLElement | null) {
 
-        this._mainElement = mainElement;
 
         if (controlElement && (window.innerWidth < 768 || this.isSupported)) {
             this._onDeviceOrientationChangeEvent = onDeviceOrientationChangeEvent;
             this._onScreenOrientationChangeEvent = onScreenOrientationChangeEvent;
+
+            this._controlElement = controlElement;
 
             const startBtn = document.createElement("button");
             startBtn.textContent = 'Enable Motion';
@@ -64,6 +64,7 @@ export class DeviceMotionHandler {
             this._startBtn = startBtn;
             if (typeof DeviceOrientationEvent !== 'undefined') {
                 if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+                    this._controlElement.style.height = '100%';
                     this._startBtn.style.scale = '1';
                     this._startBtn.addEventListener('click', this.requestAccess.bind(this));
                 } else {
@@ -119,7 +120,8 @@ export class DeviceMotionHandler {
     }
 
     async requestAccess() {
-        if (this._startBtn) {
+        if (this._startBtn && this._controlElement) {
+            this._controlElement.style.height = '0';
             this._startBtn.style.scale = '0';
             this._startBtn.textContent = 'Enable Motion';
         }
@@ -138,16 +140,18 @@ export class DeviceMotionHandler {
                     this._permissionGranted = true;
                 } else {
                     this._permissionGranted = false;
-                    if (this._startBtn) {
+                    if (this._controlElement && this._startBtn) {
                         this._startBtn.textContent = 'Try again!';
+                        this._controlElement.style.height = '100%';
                         this._startBtn.style.scale = '1';
                     }
                 }
             } catch (error) {
                 this._permissionGranted = false;
                 console.error('Device orientaton Denied:', error);
-                if (this._startBtn) {
+                if (this._controlElement && this._startBtn) {
                     this._startBtn.textContent = 'Try again!';
+                    this._controlElement.style.height = '100%';
                     this._startBtn.style.scale = '1';
                 }
             }

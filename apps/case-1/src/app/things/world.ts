@@ -18,15 +18,9 @@ export default class World {
     private _tempV?: THREE.Vector3;
 
 
-    constructor(main: HTMLElement | null, target: HTMLElement | null, fullScreenTarget: HTMLElement | null, controlsTarget: HTMLElement | null) {
+    constructor(main: HTMLElement | null, target: HTMLElement | null, controlsTarget: HTMLElement | null) {
         if (main) {
             this._refMain = main;
-        }
-        if (fullScreenTarget && target) {
-            const fullScreen = new FullScreen(main, fullScreenTarget);
-            fullScreen.init();
-            //@TODO fix fullscreen
-            // fullScreen.show(); 
         }
         if (controlsTarget) {
             this._controlsTarget = controlsTarget;
