@@ -4,7 +4,8 @@ FROM node:22-alpine AS builder
 WORKDIR /app
 
 COPY . .
-RUN npm ci
+RUN corepack enable
+RUN npm install
 RUN npx nx build case-1 --prod
 
 # --- Nginx stage ---
