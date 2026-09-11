@@ -49,7 +49,8 @@ export class DeviceMotionHandler {
         controlElement: HTMLElement | null) {
 
 
-        if (controlElement && (window.innerWidth < 768 || this.isSupported)) {
+        if (controlElement && window.innerWidth < 768 && this.isSupported) {
+            debugger;
             this._onDeviceOrientationChangeEvent = onDeviceOrientationChangeEvent;
             this._onScreenOrientationChangeEvent = onScreenOrientationChangeEvent;
 
