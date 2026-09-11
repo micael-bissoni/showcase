@@ -12,7 +12,6 @@ FROM nginx:stable-alpine
 
 # Copy Nginx config
 COPY ./nginx/nginx.conf /etc/nginx/conf.d/default.conf
-COPY ./nginx/certificates /etc/nginx/certs
 
 # Copy built Nx app
 COPY --from=builder /app/dist/apps/case-1 /usr/share/nginx/html
