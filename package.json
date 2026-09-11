@@ -4,6 +4,7 @@
   "license": "MIT",
   "homepage": "https://micael-bissoni.github.io/showcase/",
   "scripts": {
+    "start": "npx nx serve case-1",
     "serve": "npx http-server -S -C nginx/certificates/localhost-cert.pem -K nginx/certificates/localhost-key.pem",
     "build": "npx nx build case-1",
     "predeploy": "npm run build",
